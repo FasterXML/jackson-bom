@@ -33,6 +33,15 @@ of Jackson: application code should only rely on `jackson-bom`
 
     <!-- for Reproducible Builds -->
     <project.build.outputTimestamp>2026-12-13T00:45:28Z</project.build.outputTimestamp>
+
+    <!-- 13-Dec-2026, tatu: Goals for the forked build of `release:perform`.
+         Tests (unit + ITs) already ran in `release:prepare` on identical sources, so skip
+         them in `perform` to avoid the duplicate run. `goals` is only used by `perform`
+         (`prepare` uses `preparationGoals`), and is split on whitespace into separate
+         command-line arguments. To re-enable tests for a release:
+           ./mvnw release:perform -Drelease.perform.goals=deploy
+      -->
+    <release.perform.goals>deploy -DskipTests</release.perform.goals>
   </properties>
 
   <dependencyManagement>
@@ -316,6 +325,14 @@ of Jackson: application code should only rely on `jackson-bom`
           <configuration>
             <publishingServerId>central</publishingServerId>
           </configuration>
+      </plugin>
+      <!-- 13-Dec-2026: see `release.perform.goals` property above -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-release-plugin</artifactId>
+        <configuration>
+          <goals>${release.perform.goals}</goals>
+        </configuration>
       </plugin>
     </plugins>
   </pluginManagement>
